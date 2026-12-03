@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-  <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
+  <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
   <OutputType>Exe</OutputType>
   <RootNamespace>Diladele.Squid.Service</RootNamespace>
   <AssemblyName>Diladele.Squid.Service</AssemblyName>
@@ -44,5 +44,15 @@
    <ItemGroup>
     <PackageReference Include="System.Resources.Extensions" Version="10.0.12" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.12" />
+    <!--
+      Keep these on the same major as TargetFramework. The 10.0.x build of
+      System.Diagnostics.EventLog, which System.ServiceProcess.ServiceController pulls
+      in, references System.Threading.AccessControl 10.0.0.0 on the
+      EventLog.CreateEventSource path. That assembly is in the shared framework from
+      .NET 10 on, so targeting net10.0 resolves it; on net8.0 it was in neither the
+      framework nor the package graph, and the service died with a
+      FileNotFoundException the first time it had to create its event source
+      (issue #22). Moving these packages ahead of TargetFramework reopens that hole.
+    -->
   </ItemGroup>
 </Project>

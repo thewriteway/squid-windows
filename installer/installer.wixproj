@@ -31,4 +31,37 @@
     <Content Include="license.rtf" />
     <Content Include="SquidIcon.ico" />
   </ItemGroup>
+
+  <!--
+    Guard against packaging a stale build of squidsrv / squidtray.
+
+    This project packages whatever files happen to sit in ..\prepared\diladele. That
+    folder is git-ignored and nothing ever cleans it, so after TargetFramework changes
+    in those projects a build that was never rerun leaves binaries from the previous
+    framework in place and they get packaged without complaint. The result is an MSI
+    whose .NET runtime launch condition and whose actual payload disagree: the install
+    is allowed to proceed, then the service and tray fail to start because their
+    runtimeconfig.json asks for a framework version the machine does not have, and
+    .NET never rolls forward across a major version.
+
+    ExpectedAppTargetFramework must match the TargetFramework in squidsrv.csproj and
+    squidtray.csproj. Change it in the same commit as those.
+  -->
+  <PropertyGroup>
+    <ExpectedAppTargetFramework>net10.0</ExpectedAppTargetFramework>
+    <PreparedAppDir>$(MSBuildThisFileDirectory)..\prepared\diladele</PreparedAppDir>
+  </PropertyGroup>
+
+  <Target Name="VerifyPreparedAppTargetFramework" BeforeTargets="Build">
+    <ItemGroup>
+      <_PreparedRuntimeConfig Include="$(PreparedAppDir)\Diladele.Squid.Service.runtimeconfig.json" />
+      <_PreparedRuntimeConfig Include="$(PreparedAppDir)\Diladele.Squid.Tray.runtimeconfig.json" />
+    </ItemGroup>
+
+    <Error Condition="!Exists('%(_PreparedRuntimeConfig.FullPath)')"
+           Text="Cannot package the installer: %(_PreparedRuntimeConfig.Filename)%(_PreparedRuntimeConfig.Extension) is missing from $(PreparedAppDir). Build squidsrv and squidtray in this configuration first." />
+
+    <Error Condition="!$([System.IO.File]::ReadAllText('%(_PreparedRuntimeConfig.FullPath)').Contains('&quot;$(ExpectedAppTargetFramework)&quot;'))"
+           Text="Cannot package the installer: %(_PreparedRuntimeConfig.Filename)%(_PreparedRuntimeConfig.Extension) in $(PreparedAppDir) was not built for $(ExpectedAppTargetFramework). Rebuild squidsrv and squidtray, or correct ExpectedAppTargetFramework in installer.wixproj." />
+  </Target>
 </Project>

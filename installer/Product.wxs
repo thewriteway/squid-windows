@@ -1,4 +1,4 @@
-﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui" xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
 
   <Package Name="Squid" Language="1033" Version="7.7" Manufacturer="Squid Project" UpgradeCode="103139C5-4C94-471D-94D6-D838BB7E6CB9" InstallerVersion="200" ProductCode="*">
     <SummaryInformation Description="Installer for Squid from Diladele B.V." />
@@ -54,13 +54,41 @@
 
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
 
-    <PropertyRef Id="NETFRAMEWORK35" />
-    <PropertyRef Id="NETFRAMEWORK40FULL" />
-    <PropertyRef Id="NETFRAMEWORK45" />
+    <!--
+      Detect the Microsoft .NET 10 Desktop Runtime (x64).
+
+      Diladele.Squid.Service.exe and Diladele.Squid.Tray.exe are framework-dependent
+      net10.0-windows applications. Without that runtime the service cannot start, so
+      the install would get as far as the service start step and then roll back with
+      no explanation of what was actually missing.
+
+      This runs NetCoreCheck.exe, which the WiX NetFx extension carries, and asks the
+      real .NET host whether a 10.x desktop runtime would satisfy the application. It
+      sets the property to the check's exit code, 0 meaning compatible. Hand-rolled
+      detection does not work here: the runtime writes no dependable registry marker,
+      MSI string comparison orders "8.0.28" above "10.0.0", and AppSearch cannot walk
+      this path at all (MSI rejects "Program Files" and "Microsoft.WindowsDesktop.App"
+      as directory names, error 1322, and "System.Windows.Forms.dll" as a file name,
+      error 1325).
+
+      RuntimeType "desktop" rather than "core" is deliberate: the Desktop Runtime
+      carries both frameworks, and the tray application needs Windows Forms, so a
+      machine holding only the base .NET 10 runtime should still be told to install it.
+
+      RollForward "latestMinor" keeps this inside major 10, matching what the
+      applications themselves will accept: their runtimeconfig.json asks for 10.0.0
+      with the default Minor policy, which never crosses a major version. A machine
+      carrying only .NET 8 or .NET 9 therefore has to be told to install .NET 10.
+
+      WiX sequences the check's custom action ahead of LaunchConditions, so the
+      condition below can read the property it sets.
+    -->
+    <netfx:DotNetCompatibilityCheck Id="DotNet10DesktopRuntimeCheck" RuntimeType="desktop" Platform="x64" Version="10.0.0" RollForward="latestMinor" Property="DOTNET10DESKTOPRUNTIME" />
 
     <Launch Condition="Installed OR Privileged" Message="The product requires administrator priviledge." />
 
-    <Launch Condition="Installed OR NETFRAMEWORK35 OR NETFRAMEWORK40FULL OR NETFRAMEWORK45" Message="The product requires at least Microsoft .NET 3.5 to be installed on the machine." />
+    <!-- Keep this message under 255 characters: anything longer overflows the LaunchCondition table (ICE03). -->
+    <Launch Condition="Installed OR DOTNET10DESKTOPRUNTIME = &quot;0&quot;" Message="Squid needs the Microsoft .NET 10 Desktop Runtime (x64), which was not found. The Squid service cannot start without it. Install it from https://dotnet.microsoft.com/download/dotnet/10.0 (x64 Desktop Runtime), then run this installer again." />
 
     <Launch Condition="Installed OR VersionNT64" Message="The product requires the operating system to be 64 bit." />
 

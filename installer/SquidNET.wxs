@@ -37,10 +37,6 @@
         <File Id="fil12" KeyPath="yes" Source="$(var.DiladeleDir)\diladele\Microsoft.Windows.SDK.NET.dll" />
       </Component>
 
-      <Component Id="cmp13" Directory="bin" Guid="*">
-        <File Id="fil13" KeyPath="yes" Source="$(var.DiladeleDir)\diladele\System.Collections.Immutable.dll" />
-      </Component>
-
       <Component Id="cmp14" Directory="bin" Guid="*">
         <File Id="fil14" KeyPath="yes" Source="$(var.DiladeleDir)\diladele\System.Diagnostics.EventLog.dll" />
       </Component>
@@ -51,10 +47,6 @@
 
       <Component Id="cmp16" Directory="bin" Guid="*">
         <File Id="fil16" KeyPath="yes" Source="$(var.DiladeleDir)\diladele\System.Formats.Nrbf.dll" />
-      </Component>
-
-      <Component Id="cmp17" Directory="bin" Guid="*">
-        <File Id="fil17" KeyPath="yes" Source="$(var.DiladeleDir)\diladele\System.Reflection.Metadata.dll" />
       </Component>
 
       <Component Id="cmp18" Directory="bin" Guid="*">
