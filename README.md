@@ -18,7 +18,7 @@ Squid Windows Installer
 
 **Installation instructions**
 -----------------------------
-* [Download updated forked Squid 7.7 for Windows MSI installer] in the releases page https://github.com/thewriteway/squid-windows/releases/tag/v7.7
+* [Download updated forked Squid 7.7 for Windows MSI installer] in the releases page https://github.com/thewriteway/squid-windows/releases
 * Run it and click "Next" button till squid is installed as a service, than configure your browser proxy to point to localhost port 3128
 
 **Note of Caution**
