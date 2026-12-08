@@ -42,8 +42,8 @@
     </EmbeddedResource>
   </ItemGroup>
    <ItemGroup>
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.12" />
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.12" />
+    <PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
     <!--
       Keep these on the same major as TargetFramework. The 10.0.x build of
       System.Diagnostics.EventLog, which System.ServiceProcess.ServiceController pulls
